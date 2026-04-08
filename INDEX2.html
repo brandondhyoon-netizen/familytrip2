@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>가족 유럽 여행 8일 완벽 가이드</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Noto Sans KR', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        brand: {
+                            light: '#F3F4F6',
+                            DEFAULT: '#1E3A8A', // Deep Blue for European elegance
+                            accent: '#D97706', // Warm Amber/Gold
+                            text: '#1F2937',
+                            muted: '#6B7280'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Styles & Chart Container Enforcement */
+        body {
+            background-color: #FAFAFA;
+            color: #1F2937;
+            scroll-behavior: smooth;
+        }
+        
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 450px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 300px;
+        }
+
+        /* Interactive Table Styles */
+        .itinerary-row {
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .itinerary-row:hover {
+            background-color: #F3F4F6;
+        }
+        .itinerary-details {
+            display: none;
+            background-color: #FFFFFF;
+            border-left: 4px solid #D97706;
+        }
+        .itinerary-details.active {
+            display: table-row;
+        }
+        
+        /* Glassmorphism for Nav */
+        .glass-nav {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+
+        /* Simple Card Hover */
+        .hover-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .hover-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body class="font-sans antialiased text-brand-text">
+
+    <!-- Chosen Palette: Classic European (Deep Blue, Warm Amber, Soft White/Gray) -->
+    <!-- Application Structure Plan: A single-page scrolling dashboard. Starts with a high-level overview and visual breakdown (Chart.js) to set expectations. Followed by the core requirement: an interactive, expandable Itinerary Table to manage the complex routing (especially Day 7/8 split). Then, thematic sections for 'Must-Visits & Food' and 'Hotel Recommendations' to satisfy specific user requests in an organized, digestible format without overwhelming the initial view. -->
+    <!-- Visualization & Content Choices: 
+         - Trip Overview -> Inform/Organize -> Doughnut Chart (Chart.js) -> Shows time distribution across countries. Justification: Quick visual summary of the pace.
+         - Itinerary -> Organize/Relationships -> Interactive HTML Table -> Click to expand daily details. Justification: Handles dense scheduling data cleanly; interactive expansion prevents information overload. NO SVG/Mermaid.
+         - Highlights & Hotels -> Inform/Compare -> Grid Cards -> Hover effects. Justification: Visual separation of regions and accommodations, easy to compare vibes and costs.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <!-- Navigation -->
+    <nav class="fixed w-full top-0 z-50 glass-nav">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex-shrink-0 flex items-center gap-2">
+                    <span class="text-2xl">🌍</span>
+                    <span class="font-serif font-bold text-xl text-brand">EuroFamily</span>
+                </div>
+                <div class="hidden md:flex space-x-8">
+                    <a href="#overview" class="text-sm font-medium text-brand-muted hover:text-brand-accent transition">여행 개요</a>
+                    <a href="#itinerary" class="text-sm font-medium text-brand-muted hover:text-brand-accent transition">상세 일정표</a>
+                    <a href="#highlights" class="text-sm font-medium text-brand-muted hover:text-brand-accent transition">명소 & 미식</a>
+                    <a href="#hotels" class="text-sm font-medium text-brand-muted hover:text-brand-accent transition">추천 숙소</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header / Hero -->
+    <header class="pt-24 pb-12 bg-brand text-white">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h1 class="text-3xl md:text-5xl font-serif font-bold mb-4">가족 4인 서유럽 핵심 일주</h1>
+            <p class="text-lg md:text-xl text-blue-100 mb-6">네덜란드, 벨기에, 룩셈부르크, 독일을 아우르는 7박 8일 여정</p>
+            <div class="inline-flex flex-wrap justify-center gap-4 text-sm bg-white/10 p-4 rounded-xl border border-white/20">
+                <div class="flex items-center gap-2"><span>👥</span> 인원: 성인 4명 (부부, 20대 딸, 30대 아들)</div>
+                <div class="flex items-center gap-2"><span>🗓️</span> 일정: 2026.05.23 - 05.30 (7박 8일)</div>
+                <div class="flex items-center gap-2 text-brand-accent font-bold bg-white/20 px-2 py-1 rounded"><span>⚠️</span> 아들 선발 귀국: 7일차 프랑크푸르트</div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-20">
+
+        <!-- Section 1: Overview & Chart -->
+        <section id="overview" class="scroll-mt-24">
+            <div class="mb-8">
+                <h2 class="text-2xl font-bold border-b-2 border-brand-accent inline-block pb-1">여정 개요</h2>
+                <p class="text-brand-muted mt-2">이번 여행은 암스테르담의 운하에서 시작하여 중세의 향기가 남은 벨기에, 숲과 계곡의 나라 룩셈부르크를 거쳐 독일 프랑크푸르트에서 마무리되는 다채로운 코스입니다. 국가 간 이동이 잦으므로 <b>렌터카 이용을 강력히 추천</b>하며, 기차 이용 시 유레일 패스나 구간권 사전 예약이 필수입니다.</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                <div>
+                    <h3 class="text-lg font-bold mb-4">국가별 체류 비중</h3>
+                    <div class="chart-container">
+                        <canvas id="tripChart"></canvas>
+                    </div>
+                </div>
+                <div class="space-y-4">
+                    <div class="p-4 bg-blue-50 rounded-lg border border-blue-100">
+                        <h4 class="font-bold text-brand flex items-center gap-2"><span>🇳🇱</span> 네덜란드 (3박)</h4>
+                        <p class="text-sm mt-1">확정 숙소(XO Hotel West Park)를 베이스캠프로 암스테르담 시내와 인근 주요 도시(헤이그, 로테르담)를 여유롭게 탐방합니다.</p>
+                    </div>
+                    <div class="p-4 bg-orange-50 rounded-lg border border-orange-100">
+                        <h4 class="font-bold text-orange-800 flex items-center gap-2"><span>🇧🇪</span> 벨기에 (2박)</h4>
+                        <p class="text-sm mt-1">중세 유럽의 정취를 가장 잘 느낄 수 있는 브뤼허에 숙소를 잡고 헨트를 다녀오는 코스를 제안합니다.</p>
+                    </div>
+                    <div class="p-4 bg-gray-50 rounded-lg border border-gray-200">
+                        <h4 class="font-bold text-gray-800 flex items-center gap-2"><span>🇱🇺</span> 룩셈부르크 & <span>🇩🇪</span> 독일 (2박)</h4>
+                        <p class="text-sm mt-1">벨기에에서 프랑크푸르트로 넘어가는 길에 룩셈부르크를 들러 점심과 시내 투어를 진행합니다. 프랑크푸르트에서는 쾰른 당일치기를 포함합니다.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: Detailed Itinerary Table -->
+        <section id="itinerary" class="scroll-mt-24">
+            <div class="mb-8 flex justify-between items-end">
+                <div>
+                    <h2 class="text-2xl font-bold border-b-2 border-brand-accent inline-block pb-1">상세 아이티너리 (일정표)</h2>
+                    <p class="text-brand-muted mt-2 text-sm">각 일자를 클릭하시면 상세한 추천 명소, 식사, 이동 팁을 확인할 수 있습니다.</p>
+                </div>
+                <button onclick="toggleAllRows()" class="text-sm text-brand-accent font-medium hover:underline border border-brand-accent px-3 py-1 rounded">모두 펴기/접기</button>
+            </div>
+
+            <div class="overflow-x-auto bg-white rounded-2xl shadow-sm border border-gray-100">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-brand text-white">
+                            <th class="p-4 font-medium w-16">일차</th>
+                            <th class="p-4 font-medium w-24">날짜</th>
+                            <th class="p-4 font-medium w-48">도시 / 루트</th>
+                            <th class="p-4 font-medium">핵심 일정</th>
+                            <th class="p-4 font-medium w-32 text-center">숙박</th>
+                        </tr>
+                    </thead>
+                    <tbody id="itinerary-body">
+                        <!-- Day 1 -->
+                        <tr class="border-b border-gray-100 itinerary-row" onclick="toggleDetails('day1')">
+                            <td class="p-4 font-bold text-center">1</td>
+                            <td class="p-4 text-sm text-gray-600">5/23 (토)</td>
+                            <td class="p-4 font-medium">암스테르담 도착</td>
+                            <td class="p-4">공항 도착, 호텔 체크인, 운하 주변 가벼운 산책</td>
+                            <td class="p-4 text-center text-sm"><span class="bg-green-100 text-green-800 px-2 py-1 rounded">확정 (XO Hotel)</span></td>
+                        </tr>
+                        <tr id="day1-details" class="itinerary-details">
+                            <td colspan="5" class="p-6 bg-gray-50">
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div>
+                                        <h4 class="font-bold text-brand mb-2">📌 상세 일정</h4>
+                                        <ul class="list-disc list-inside text-sm space-y-1 text-gray-700">
+                                            <li>스키폴 공항 도착 후 렌터카 수령 또는 대중교통으로 호텔 이동</li>
+                                            <li><b>XO Hotels Park West</b> 체크인 및 짐 보관</li>
+                                            <li>담 광장(Dam Square) 주변 및 안네 프랑크의 집 외부 산책 (내부는 사전예약 필수)</li>
+                                            <li>저녁식사 후 암스테르담 운하 야경 감상</li>
+                                        </ul>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-brand mb-2">🍽️ 추천 미식</h4>
+                                        <p class="text-sm text-gray-700">첫날은 가볍게 네덜란드 국민 간식인 <b>감자튀김(Vlaamse Frites)</b>과 고로케와 비슷한 <b>비터발렌(Bitterballen)</b>을 맥주와 함께 즐겨보세요.</p>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <!-- Day 2 -->
+                        <tr class="border-b border-gray-100 itinerary-row" onclick="toggleDetails('day2')">
+                            <td class="p-4 font-bold text-center">2</td>
+                            <td class="p-4 text-sm text-gray-600">5/24 (일)</td>
+                            <td class="p-4 font-medium">암스테르담 핵심</td>
+                            <td class="p-4">국립미술관, 반 고흐 미술관, 운하 크루즈</td>
+                            <td class="p-4 text-center text-sm"><span class="bg-green-100 text-green-800 px-2 py-1 rounded">확정 (XO Hotel)</span></td>
+                        </tr>
+                        <tr id="day2-details" class="itinerary-details">
+                            <td colspan="5" class="p-6 bg-gray-50">
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div>
+                                        <h4 class="font-bold text-brand mb-2">📌 상세 일정</h4>
+                                        <ul class="list-disc list-inside text-sm space-y-1 text-gray-700">
+                                            <li>오전: <b>암스테르담 국립미술관(Rijksmuseum)</b> 또는 <b>반 고흐 미술관</b> 관람 (예약 필수)</li>
+                                            <li>점심: 뮤지엄 광장 주변</li>
+                                            <li>오후: 요르단 지구 골목길 산책 및 트렌디한 카페 방문</li>
+                                            <li>해질녘: <b>유리 지붕 운하 크루즈</b> 탑승 (가족이 함께 쉬며 경치 감상하기 좋음)</li>
+                                        </ul>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-brand mb-2">🍽️ 추천 미식</h4>
+                                        <p class="text-sm text-gray-700">디저트로 갓 구운 <b>스트룹와플(Stroopwafel)</b>을 꼭 드셔보세요. 도전을 좋아하신다면 네덜란드 전통 절임 청어인 <b>하링(Haring)</b>도 샌드위치 형태로 경험해보길 추천합니다.</p>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <!-- Day 3 -->
+                        <tr class="border-b border-gray-100 itinerary-row" onclick="toggleDetails('day3')">
+                            <td class="p-4 font-bold text-center">3</td>
+                            <td class="p-4 text-sm text-gray-600">5/25 (월)</td>
+                            <td class="p-4 font-medium">헤이그 & 로테르담</td>
+                            <td class="p-4">마우리츠하위스 미술관, 큐브 하우스 (당일치기)</td>
+                            <td class="p-4 text-center text-sm"><span class="bg-green-100 text-green-800 px-2 py-1 rounded">확정 (XO Hotel)</span></td>
+                        </tr>
+                        <tr id="day3-details" class="itinerary-details">
+                            <td colspan="5" class="p-6 bg-gray-50">
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div>
+                                        <h4 class="font-bold text-brand mb-2">📌 상세 일정</h4>
+                                        <ul class="list-disc list-inside text-sm space-y-1 text-gray-700">
+                                            <li>오전: 헤이그(Den Haag) 이동. <b>마우리츠하위스 미술관</b> (진주 귀걸이를 한 소녀 관람) 및 비넨호프 산책</li>
+                                            <li>오후: 로테르담 이동. 네덜란드 현대 건축의 정수 <b>마켓홀(Markthal)</b>과 <b>큐브 하우스(Kijk-Kubus)</b> 방문</li>
+                                            <li>저녁: 암스테르담으로 귀환 후 휴식</li>
+                                        </ul>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-brand mb-2">💡 이동 팁</h4>
+                                        <p class="text-sm text-gray-700">기차 이용 시 암스테르담 중앙역에서 헤이그까지 약 50분, 헤이그에서 로테르담까지 약 30분 소요됩니다. 렌터카 이용 시 주차는 각 도시의 지정된 P+R(Park and Ride)을 이용하면 저렴합니다.</p>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <!-- Day 4 -->
+                        <tr class="border-b border-gray-100 itinerary-row" onclick="toggleDetails('day4')">
+                            <td class="p-4 font-bold text-center">4</td>
+                            <td class="p-4 text-sm text-gray-600">5/26 (화)</td>
+                            <td class="p-4 font-medium">네덜란드 → 브뤼허</td>
+                            <td class="p-4">국경 이동, '북쪽의 베니스' 브뤼허 구시가지 탐방</td>
+                            <td class="p-4 text-center text-sm"><span class="bg-yellow-100 text-yellow-800 px-2 py-1 rounded border border-yellow-200">예약 필요</span></td>
+                        </tr>
+                        <tr id="day4-details" class="itinerary-details">
+                            <td colspan="5" class="p-6 bg-gray-50">
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div>
+                                        <h4 class="font-bold text-brand mb-2">📌 상세 일정</h4>
+                                        <ul class="list-disc list-inside text-sm space-y-1 text-gray-700">
+                                            <li>호텔 체크아웃 후 벨기에 브뤼허(Brugge)로 이동 (차량/기차 약 3시간 소요)</li>
+                                            <li>브뤼허 호텔 체크인 후 점심 식사</li>
+                                            <li><b>마르크트 광장(Markt)</b> 및 종탑(Belfort) 관람</li>
+                                            <li>브뤼허 운하 보트 투어 (암스테르담과는 또 다른 중세의 매력)</li>
+                                        </ul>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-brand mb-2">🍽️ 추천 미식</h4>
+                                        <p class="text-sm text-gray-700">벨기에에 오셨으니 정통 <b>홍합 요리(Moules-frites)</b>를 저녁으로 추천합니다. 식후에는 수제 <b>벨기에 초콜릿</b> 숍을 들러보세요.</p>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <!-- Day 5 -->
+                        <tr class="border-b border-gray-100 itinerary-row" onclick="toggleDetails('day5')">
+                            <td class="p-4 font-bold text-center">5</td>
+                            <td class="p-4 text-sm text-gray-600">5/27 (수)</td>
+                            <td class="p-4 font-medium">헨트 (당일치기)</td>
+                            <td class="p-4">그라벤스틴 성, 성 바보 대성당, 브뤼허 귀환</td>
+                            <td class="p-4 text-center text-sm"><span class="bg-yellow-100 text-yellow-800 px-2 py-1 rounded border border-yellow-200">예약 필요</span></td>
+                        </tr>
+                        <tr id="day5-details" class="itinerary-details">
+                            <td colspan="5" class="p-6 bg-gray-50">
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div>
+                                        <h4 class="font-bold text-brand mb-2">📌 상세 일정</h4>
+                                        <ul class="list-disc list-inside text-sm space-y-1 text-gray-700">
+                                            <li>오전: 브뤼허에서 헨트(Gent)로 이동 (기차 약 30분, 매우 가까움)</li>
+                                            <li>도심 한가운데 있는 중세 요새 <b>그라벤스틴(Gravensteen) 성</b> 내부 관람</li>
+                                            <li>성 바보 대성당(신비 어린 어린 양 제단화) 방문</li>
+                                            <li>성 미카엘 다리에서 헨트의 아름다운 수변 건물 사진 촬영 후 브뤼허로 귀환</li>
+                                        </ul>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-brand mb-2">🍽️ 추천 미식</h4>
+                                        <p class="text-sm text-gray-700">길거리에서 파는 <b>벨기에 와플(리에주/브뤼셀 스타일)</b>을 꼭 맛보세요. 성인들은 헨트 구시가지 펍에서 다양한 종류의 <b>벨기에 수도원 맥주(Trappist beer)</b>를 경험해보는 것도 좋습니다.</p>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <!-- Day 6 -->
+                        <tr class="border-b border-gray-100 itinerary-row" onclick="toggleDetails('day6')">
+                            <td class="p-4 font-bold text-center">6</td>
+                            <td class="p-4 text-sm text-gray-600">5/28 (목)</td>
+                            <td class="p-4 font-medium">룩셈부르크 경유 → 프랑크푸르트</td>
+                            <td class="p-4">보크 포대 감상, 국가 간 대이동</td>
+                            <td class="p-4 text-center text-sm"><span class="bg-yellow-100 text-yellow-800 px-2 py-1 rounded border border-yellow-200">예약 필요</span></td>
+                        </tr>
+                        <tr id="day6-details" class="itinerary-details">
+                            <td colspan="5" class="p-6 bg-gray-50">
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div>
+                                        <h4 class="font-bold text-brand mb-2">📌 상세 일정</h4>
+                                        <ul class="list-disc list-inside text-sm space-y-1 text-gray-700">
+                                            <li>아침 일찍 브뤼허 체크아웃. 룩셈부르크로 이동 (차량 약 3시간 소요)</li>
+                                            <li>룩셈부르크 시티 도착, 점심 식사</li>
+                                            <li>세계문화유산인 <b>보크 포대(Casemates du Bock)</b>와 아돌프 다리 조망</li>
+                                            <li>오후 늦게 독일 프랑크푸르트로 이동 (차량 약 3시간 소요) 및 호텔 체크인</li>
+                                        </ul>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-brand mb-2">💡 주의사항</h4>
+                                        <p class="text-sm text-gray-700">이동 거리가 가장 긴 날입니다. 룩셈부르크는 작은 나라라 시티 센터만 2~3시간 둘러보는 것으로 충분합니다. 렌터카 이용 시 국경을 넘을 때 렌터카 회사 규정을 사전 확인하세요.</p>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <!-- Day 7 -->
+                        <tr class="border-b border-gray-100 bg-red-50 itinerary-row" onclick="toggleDetails('day7')">
+                            <td class="p-4 font-bold text-center text-red-600">7</td>
+                            <td class="p-4 text-sm text-gray-600 font-bold">5/29 (금)</td>
+                            <td class="p-4 font-bold text-red-800">프랑크푸르트 & 쾰른 <br><span class="text-xs text-red-600">(★아들 선발 귀국)</span></td>
+                            <td class="p-4">쾰른 대성당 방문, 뢰머 광장, 아들 공항 배웅</td>
+                            <td class="p-4 text-center text-sm"><span class="bg-yellow-100 text-yellow-800 px-2 py-1 rounded border border-yellow-200">예약 필요</span></td>
+                        </tr>
+                        <tr id="day7-details" class="itinerary-details">
+                            <td colspan="5" class="p-6 bg-gray-50 border-red-200 border-x border-b">
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div>
+                                        <h4 class="font-bold text-red-700 mb-2">📌 상세 일정</h4>
+                                        <ul class="list-disc list-inside text-sm space-y-1 text-gray-700">
+                                            <li>오전: 기차(ICE 약 1시간) 이용하여 쾰른 이동. 웅장한 <b>쾰른 대성당(Kölner Dom)</b> 감상</li>
+                                            <li>오후: 프랑크푸르트로 귀환. 구시가지인 <b>뢰머 광장(Römerberg)</b> 산책</li>
+                                            <li class="font-bold text-red-600 mt-2">저녁: 30대 아들분 프랑크푸르트 공항(FRA) 이동 및 귀국 비행기 탑승</li>
+                                            <li>남은 가족은 프랑크푸르트 마인 강변 산책 및 마무리</li>
+                                        </ul>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-brand mb-2">🍽️ 추천 미식</h4>
+                                        <p class="text-sm text-gray-700">독일에 오셨으니 전통 돼지고기 요리인 <b>슈바인스학세(Schweinshaxe)</b>와 <b>소시지(Currywurst 등)</b>를 프랑크푸르트 특산물인 <b>사과 와인(Apfelwein)</b>과 함께 즐겨보세요. 쾰른에서는 가벼운 쾰쉬(Kölsch) 맥주가 유명합니다.</p>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <!-- Day 8 -->
+                        <tr class="border-b border-gray-100 itinerary-row" onclick="toggleDetails('day8')">
+                            <td class="p-4 font-bold text-center">8</td>
+                            <td class="p-4 text-sm text-gray-600">5/30 (토)</td>
+                            <td class="p-4 font-medium">프랑크푸르트 귀국</td>
+                            <td class="p-4">마인 타워 조망, 괴테 생가 방문, 공항 이동</td>
+                            <td class="p-4 text-center text-sm">-</td>
+                        </tr>
+                        <tr id="day8-details" class="itinerary-details">
+                            <td colspan="5" class="p-6 bg-gray-50">
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div>
+                                        <h4 class="font-bold text-brand mb-2">📌 상세 일정</h4>
+                                        <ul class="list-disc list-inside text-sm space-y-1 text-gray-700">
+                                            <li>오전: 호텔 체크아웃 및 짐 보관</li>
+                                            <li>프랑크푸르트 시내 전경을 볼 수 있는 <b>마인 타워(Main Tower)</b> 전망대 방문</li>
+                                            <li>시간 여유 시 괴테 생가(Goethe-Haus) 둘러보기</li>
+                                            <li>비행기 출발 3시간 전 프랑크푸르트 공항(FRA)으로 이동 및 귀국</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Section 3: Must Visits & Food Grid -->
+        <section id="highlights" class="scroll-mt-24">
+            <div class="mb-8">
+                <h2 class="text-2xl font-bold border-b-2 border-brand-accent inline-block pb-1">인생 명소 & 필수 미식</h2>
+                <p class="text-brand-muted mt-2">각 지역에서 절대 놓치지 말아야 할 시각적, 미각적 하이라이트입니다.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Netherlands -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden hover-card">
+                    <div class="h-32 bg-blue-100 flex items-center justify-center text-5xl">🇳🇱</div>
+                    <div class="p-5">
+                        <h3 class="font-bold text-lg mb-3">네덜란드</h3>
+                        <div class="mb-3">
+                            <span class="text-xs font-bold text-gray-500 uppercase tracking-wider">Must Visit</span>
+                            <ul class="text-sm mt-1 space-y-1">
+                                <li>🎨 국립미술관 (렘브란트 '야경')</li>
+                                <li>🖼️ 마우리츠하위스 (헤이그)</li>
+                                <li>🚢 암스테르담 운하 (야경)</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <span class="text-xs font-bold text-gray-500 uppercase tracking-wider">Must Eat</span>
+                            <ul class="text-sm mt-1 space-y-1">
+                                <li>🍘 비터발렌 (고기 고로케)</li>
+                                <li>🧇 스트룹와플 (캐러멜 와플)</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Belgium -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden hover-card">
+                    <div class="h-32 bg-orange-100 flex items-center justify-center text-5xl">🇧🇪</div>
+                    <div class="p-5">
+                        <h3 class="font-bold text-lg mb-3">벨기에</h3>
+                        <div class="mb-3">
+                            <span class="text-xs font-bold text-gray-500 uppercase tracking-wider">Must Visit</span>
+                            <ul class="text-sm mt-1 space-y-1">
+                                <li>🏰 브뤼허 마르크트 광장</li>
+                                <li>⛪ 헨트 성 바보 대성당</li>
+                                <li>🛶 브뤼허 운하 투어</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <span class="text-xs font-bold text-gray-500 uppercase tracking-wider">Must Eat</span>
+                            <ul class="text-sm mt-1 space-y-1">
+                                <li>🥘 물프리트 (홍합&감자튀김)</li>
+                                <li>🍫 수제 프랄린 초콜릿</li>
+                                <li>🍺 수도원 트라피스트 맥주</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Luxembourg -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden hover-card">
+                    <div class="h-32 bg-teal-100 flex items-center justify-center text-5xl">🇱🇺</div>
+                    <div class="p-5">
+                        <h3 class="font-bold text-lg mb-3">룩셈부르크</h3>
+                        <div class="mb-3">
+                            <span class="text-xs font-bold text-gray-500 uppercase tracking-wider">Must Visit</span>
+                            <ul class="text-sm mt-1 space-y-1">
+                                <li>🪨 보크 포대 (Casemates)</li>
+                                <li>🌉 아돌프 다리 조망</li>
+                                <li>🏛️ 코르니슈 산책로</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <span class="text-xs font-bold text-gray-500 uppercase tracking-wider">Must Eat</span>
+                            <ul class="text-sm mt-1 space-y-1">
+                                <li>🥔 그롬페레키셸셔 (감자전)</li>
+                                <li>🥩 주드 마트 가르드보운 (돼지고기 요리)</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Germany -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden hover-card">
+                    <div class="h-32 bg-gray-200 flex items-center justify-center text-5xl">🇩🇪</div>
+                    <div class="p-5">
+                        <h3 class="font-bold text-lg mb-3">독일 (프랑크푸르트)</h3>
+                        <div class="mb-3">
+                            <span class="text-xs font-bold text-gray-500 uppercase tracking-wider">Must Visit</span>
+                            <ul class="text-sm mt-1 space-y-1">
+                                <li>⛪ 쾰른 대성당 (경외감)</li>
+                                <li>🏘️ 뢰머 광장 (전통 목조 건물)</li>
+                                <li>🏙️ 마인 타워 (스카이라인)</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <span class="text-xs font-bold text-gray-500 uppercase tracking-wider">Must Eat</span>
+                            <ul class="text-sm mt-1 space-y-1">
+                                <li>🍖 슈바인스학세 (족발)</li>
+                                <li>🍏 아펠바인 (사과 와인)</li>
+                                <li>🌭 소시지 (커리부어스트)</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: Hotel Recommendations -->
+        <section id="hotels" class="scroll-mt-24">
+            <div class="mb-8">
+                <h2 class="text-2xl font-bold border-b-2 border-brand-accent inline-block pb-1">숙박 제안 (벨기에 & 독일)</h2>
+                <p class="text-brand-muted mt-2">요청하신 예산(1박 약 20~30만원/객실당)에 맞추면서도 유럽의 고풍스러운 느낌을 살리거나 위치적 이점이 뛰어난 호텔들입니다. 가족 4인 투숙 시 방 2개 예약 기준의 예산입니다.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Belgium Hotel -->
+                <div class="flex flex-col md:flex-row bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                    <div class="md:w-2/5 bg-gray-800 text-white flex flex-col justify-center items-center p-6 text-center">
+                        <span class="text-4xl mb-2">🏰</span>
+                        <h3 class="font-serif font-bold text-xl">Martin's Brugge</h3>
+                        <p class="text-sm text-gray-300 mt-1">마틴스 브뤼허</p>
+                        <div class="mt-4 bg-brand-accent text-white text-xs px-2 py-1 rounded">벨기에 / 브뤼허</div>
+                    </div>
+                    <div class="p-6 md:w-3/5 flex flex-col justify-between">
+                        <div>
+                            <p class="font-bold text-gray-800 mb-2">왜 추천하나요?</p>
+                            <p class="text-sm text-gray-600 mb-4">브뤼허 중심지인 종탑(Belfort) 바로 뒤에 위치하여 접근성이 최고입니다. 건물의 역사적인 외관을 유지하면서 내부는 현대적으로 리모델링되어 고풍스러운 유럽 마을의 분위기를 느끼면서도 편안하게 머물 수 있습니다. (가족이 산책하기 완벽한 위치)</p>
+                            <div class="text-sm flex flex-col gap-1">
+                                <p>💰 <b>예상 가격:</b> 1박당 약 20-25만원 (일반 더블룸 2개 기준 총 40-50만원)</p>
+                                <p>⭐ <b>유럽 무드:</b> ★★★★☆ (주변 환경이 중세 그 자체)</p>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <span class="inline-block bg-gray-100 text-gray-600 text-xs px-2 py-1 rounded">#최고의위치</span>
+                            <span class="inline-block bg-gray-100 text-gray-600 text-xs px-2 py-1 rounded">#중세감성</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Frankfurt Hotel -->
+                <div class="flex flex-col md:flex-row bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                    <div class="md:w-2/5 bg-brand text-white flex flex-col justify-center items-center p-6 text-center">
+                        <span class="text-4xl mb-2">🛎️</span>
+                        <h3 class="font-serif font-bold text-xl">Metropolitan Hotel by Flemings</h3>
+                        <p class="text-sm text-blue-200 mt-1">메트로폴리탄 바이 플레밍스</p>
+                        <div class="mt-4 bg-brand-accent text-white text-xs px-2 py-1 rounded">독일 / 프랑크푸르트</div>
+                    </div>
+                    <div class="p-6 md:w-3/5 flex flex-col justify-between">
+                        <div>
+                            <p class="font-bold text-gray-800 mb-2">왜 추천하나요?</p>
+                            <p class="text-sm text-gray-600 mb-4">프랑크푸르트 중앙역 바로 앞에 위치하여 쾰른 당일치기 이동 및 아드님의 공항 이동 시 짐꾼(부모님)의 수고를 덜어줍니다. 전통적인 유럽 비즈니스/클래식 호텔 양식을 갖추고 있어 중후한 멋이 있습니다.</p>
+                            <div class="text-sm flex flex-col gap-1">
+                                <p>💰 <b>예상 가격:</b> 1박당 약 18-24만원 (일반 더블룸 2개 기준 총 36-48만원)</p>
+                                <p>⭐ <b>유럽 무드:</b> ★★★☆☆ (클래식 모던)</p>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <span class="inline-block bg-gray-100 text-gray-600 text-xs px-2 py-1 rounded">#이동편의성</span>
+                            <span class="inline-block bg-gray-100 text-gray-600 text-xs px-2 py-1 rounded">#클래식인테리어</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <p class="text-xs text-gray-500 mt-4 text-center">* 호텔 가격은 계절, 예약 시점, 프로모션에 따라 변동될 수 있으므로 빠른 조회가 필요합니다.</p>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-gray-400 py-8 text-center text-sm">
+        <p>&copy; 2026 EuroFamily Trip Planner. Have a safe and wonderful journey!</p>
+    </footer>
+
+    <!-- JavaScript Interactions -->
+    <script>
+        // Chart.js Configuration
+        document.addEventListener('DOMContentLoaded', function() {
+            const ctx = document.getElementById('tripChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['네덜란드 (암스테르담/헤이그)', '벨기에 (브뤼허/헨트)', '룩셈부르크 & 독일'],
+                    datasets: [{
+                        data: [3, 2, 2], // Nights per region
+                        backgroundColor: [
+                            '#3B82F6', // Blue for NL
+                            '#F59E0B', // Amber for BE
+                            '#10B981', // Green for LUX/GER
+                        ],
+                        borderWidth: 0,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false, // Important for Tailwind container constraints
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                font: {
+                                    family: "'Noto Sans KR', sans-serif"
+                                }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return ' ' + context.label + ': ' + context.raw + '박';
+                                }
+                            }
+                        }
+                    },
+                    cutout: '65%'
+                }
+            });
+        });
+
+        // Itinerary Table Accordion Logic
+        let allExpanded = false;
+
+        function toggleDetails(dayId) {
+            const detailsRow = document.getElementById(dayId + '-details');
+            if (detailsRow) {
+                if (detailsRow.classList.contains('active')) {
+                    detailsRow.classList.remove('active');
+                } else {
+                    // Close others (Optional: comment out to allow multiple open)
+                    // document.querySelectorAll('.itinerary-details').forEach(el => el.classList.remove('active'));
+                    detailsRow.classList.add('active');
+                }
+            }
+        }
+
+        function toggleAllRows() {
+            const allDetails = document.querySelectorAll('.itinerary-details');
+            allExpanded = !allExpanded;
+            allDetails.forEach(row => {
+                if (allExpanded) {
+                    row.classList.add('active');
+                } else {
+                    row.classList.remove('active');
+                }
+            });
+        }
+        
+        // Open day 1 by default
+        setTimeout(() => {
+            toggleDetails('day1');
+        }, 500);
+
+    </script>
+</body>
+</html>
